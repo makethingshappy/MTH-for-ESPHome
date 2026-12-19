@@ -220,6 +220,9 @@ esphome run <your-config>.yaml
 ```
 
 and choose the network device instead of the serial port. The firmware is uploaded over Wi-Fi.
+Keep the device powered for at least 60 seconds after it restarts with the new firmware. ESPHome marks the new
+firmware as good after 60 seconds of normal operation; on the ESP32-S3 carriers, cutting power earlier can make the
+device return to the previous firmware.
 If the device is not reachable over the network, or the Wi-Fi signal is weak, flash it over USB again as in [step 6](#6-first-flash-over-usb).
 
 To update the config itself (for example after a new version is published in this repository), download the new file and

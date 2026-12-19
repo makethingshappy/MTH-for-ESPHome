@@ -7,6 +7,7 @@ It covers these carriers:
 - IoTsmart XIAO (v.1.02 and v.2.01) with a Seeed XIAO ESP32-S3
 - IoTbase NANO v.3.06 with a Waveshare ESP32-S3-Nano
 - IoTbase PICO v.3.05 with a Raspberry Pi Pico W
+- IoTbase PICO v.3.05 and v.3.06 with a Raspberry Pi Pico 2 W
 
 The configurations in this repository are tested with ESPHome 2026.10.1 (Python 3.13).
 
@@ -39,7 +40,7 @@ The configurations in this repository are tested with ESPHome 2026.10.1 (Python 
 | IoTsmart ESP32-S3 | Native USB port of the Waveshare ESP32-S3-Tiny, connected through the Tiny Adapter Board (USB Type-C) to the FPC connector. The adapter and cable are not included with the carrier. |
 | IoTsmart XIAO + XIAO ESP32-S3 | USB Type-C connector of the XIAO board. |
 | IoTbase NANO + Waveshare ESP32-S3-Nano | USB Type-C connector of the Waveshare board. |
-| IoTbase PICO + Raspberry Pi Pico W | Micro-USB connector of the Pico W. Use a cable with data lines; many micro-USB cables are charge-only. |
+| IoTbase PICO + Raspberry Pi Pico W or Pico 2 W | Micro-USB connector of the Pico board. Use a cable with data lines; many micro-USB cables are charge-only. |
 
 - **IoTsmart XIAO only:** an external 2.4 GHz antenna with a U.FL (IPEX) plug. The XIAO ESP32-S3 has no on-board antenna,
   and the antenna is not part of the carrier or of the XIAO board (see [Module Notes](#9-module-notes)).
@@ -80,10 +81,10 @@ USB alone is fine for flashing and bench tests with light loads. Use the PWR con
 Use the USB Type-C connector of the Waveshare board for the first flash and for bench tests. For powering the carrier from an
 external supply, follow the IoTbase NANO documentation and the supply range given by Waveshare for the ESP32-S3-Nano.
 
-### IoTbase PICO + Raspberry Pi Pico W
+### IoTbase PICO + Raspberry Pi Pico W or Pico 2 W
 
-Use the micro-USB connector of the Pico W for the first flash and for bench tests. For powering the carrier from an
-external supply, follow the IoTbase PICO documentation and the Raspberry Pi documentation for the Pico W.
+Use the micro-USB connector of the Pico board for the first flash and for bench tests. For powering the carrier from an
+external supply, follow the IoTbase PICO documentation and the Raspberry Pi documentation for the Pico W or Pico 2 W.
 
 ## 3. Install ESPHome
 
@@ -112,6 +113,7 @@ The configs are grouped in one folder per carrier and SoM:
 | `IoTsmart_XIAO_XIAO-ESP32-S3` | IoTsmart XIAO v.1.02 (`...-xiao-v1-02-...`) and v.2.01 (`...-xiao-v2-01-...`) + XIAO ESP32-S3 |
 | `IoTbase_NANO_Waveshare-ESP32-S3-NANO` | IoTbase NANO v.3.06 + Waveshare ESP32-S3-Nano |
 | `IoTbase_PICO_Raspberry-Pi-Pico-W` | IoTbase PICO v.3.05 + Raspberry Pi Pico W |
+| `IoTbase_PICO_Raspberry-Pi-Pico-2-W` | IoTbase PICO v.3.05 (`...-pico-v3-05-...`) and v.3.06 (`...-pico-v3-06-...`) + Raspberry Pi Pico 2 W |
 
 File names follow the pattern
 
@@ -127,12 +129,14 @@ carrier, because one carrier can take several boards:
 | Seeed XIAO ESP32-S3 | `xiao-esp32s3` |
 | Waveshare ESP32-S3-Nano | `ws-esp32s3-nano` |
 | Raspberry Pi Pico W | `pico-w` |
+| Raspberry Pi Pico 2 W | `pico2-w` |
 | IoTsmart ESP32-S3 (SoM soldered on the carrier) | no label |
 
 Example: `iotextra-mosfet2-v3-02-iotbase-nano-v3-06-ws-esp32s3-nano-gpio.yaml`.
 
 `gpio` configs drive the module through the HOST lines directly, `i2c` configs use an I2C chip on the module.
 IoTsmart ESP32-S3 v.1.02 and v.2.01 have the same HOST pinout, so their configs differ only in the names. The same holds for IoTsmart XIAO v.1.02 and v.2.01.
+IoTbase PICO v.3.05 and v.3.06 differ in one line: AP6 is GPIO18 on v.3.05 and GPIO22 on v.3.06. Use the config for your carrier revision.
 
 The device name in each config ends with a carrier tag, for example `mosfet2-iotsmart-s3`, `mosfet2-xiao-s3`, `mosfet2-nano-s3` or `mosfet2-pico-w`.
 You can change it in your own copy.
@@ -179,14 +183,15 @@ If that does not help, put the chip into bootloader mode:
 
 Then run the command again.
 
-**IoTbase PICO + Raspberry Pi Pico W.** The first flash does not use a serial port. A Pico W with other firmware may not
-show up in the Device Manager at all; this is normal.
+**IoTbase PICO + Raspberry Pi Pico W or Pico 2 W.** The first flash does not use a serial port. A Pico board with other
+firmware may not show up in the Device Manager at all; this is normal.
 
-1. Unplug the USB cable. Hold the **BOOTSEL** button on the Pico W, plug the cable in, then release the button.
-   A drive named **RPI-RP2** appears on the computer.
-2. Run `esphome run <your-config>.yaml`. If ESPHome offers the RPI-RP2 drive as an upload target, choose it.
-3. Otherwise copy the `firmware.uf2` file from the build folder (the build log shows the path) to the RPI-RP2 drive.
-   The Pico W restarts with the new firmware and the drive disappears. Windows may report a copy error at that moment;
+1. Unplug the USB cable. Hold the **BOOTSEL** button on the Pico board, plug the cable in, then release the button.
+   A drive appears on the computer: **RPI-RP2** for the Pico W, **RP2350** for the Pico 2 W. A new Pico 2 W with no
+   firmware shows the RP2350 drive without the button.
+2. Run `esphome run <your-config>.yaml`. If ESPHome offers the drive as an upload target, choose it.
+3. Otherwise copy the `firmware.uf2` file from the build folder (the build log shows the path) to the drive.
+   The Pico board restarts with the new firmware and the drive disappears. Windows may report a copy error at that moment;
    the firmware is written anyway.
 
 Later updates go over Wi-Fi (see [step 8](#8-updates-over-the-air)).
@@ -238,7 +243,7 @@ replace your copy. Keep your own changes in your own copy of the file.
   | IoTsmart ESP32-S3 | GPIO16 | GPIO15 |
   | IoTsmart XIAO + XIAO ESP32-S3 | GPIO5 | GPIO6 |
   | IoTbase NANO + Waveshare ESP32-S3-Nano | GPIO11 | GPIO12 |
-  | IoTbase PICO + Raspberry Pi Pico W | GPIO20 | GPIO21 |
+  | IoTbase PICO + Raspberry Pi Pico W or Pico 2 W | GPIO20 | GPIO21 |
 
   On IoTsmart ESP32-S3 the carrier's own EEPROM answers on addresses 0x54–0x57 on the same bus.
 - **Carrier board definition.** For the ESP32-S3 carriers, do not use a `board:` entry such as `esp32-s3-devkitc-1`.
@@ -250,7 +255,7 @@ replace your copy. Keep your own changes in your own copy of the file.
   | IoTsmart XIAO + XIAO ESP32-S3 | 8MB | not used |
   | IoTbase NANO + Waveshare ESP32-S3-Nano | 16MB | not used |
 
-  IoTbase PICO + Raspberry Pi Pico W uses the RP2 platform instead: `rp2:` with `board: rpipicow`.
+  IoTbase PICO uses the RP2 platform instead: `rp2:` with `board: rpipicow` for the Pico W and `board: rpipico2w` for the Pico 2 W.
 
 - **IoTsmart XIAO: antenna.** The XIAO ESP32-S3 has only a U.FL connector for the antenna. Without an antenna the Wi-Fi signal is
   very weak (around −80 dBm and below) and the device may not connect reliably. The U.FL plug and socket are small and
@@ -270,7 +275,7 @@ replace your copy. Keep your own changes in your own copy of the file.
 | Problem | What to do |
 |---|---|
 | Serial port not listed or upload fails | Use another USB cable (some are charge-only) and another USB port. Put the chip in bootloader mode (see [step 6](#6-first-flash-over-usb)). |
-| Raspberry Pi Pico W: no port and no RPI-RP2 drive | Hold BOOTSEL while plugging in the cable (see [step 6](#6-first-flash-over-usb)). Check that the micro-USB cable carries data. |
+| Raspberry Pi Pico W or Pico 2 W: no port and no RPI-RP2 or RP2350 drive | Hold BOOTSEL while plugging in the cable (see [step 6](#6-first-flash-over-usb)). Check that the micro-USB cable carries data. |
 | ESPHome asks which option to use for uploading | Several targets were found. Enter the number of the serial port for a USB flash. |
 | Build fails on Windows with a user name that contains a space | Set the environment variables `ESPHOME_ESP_IDF_PREFIX` and `ESPHOME_DATA_DIR` to paths without spaces. |
 | Device does not join Wi-Fi | Check `secrets.yaml`. The network must be 2.4 GHz. On IoTsmart XIAO check that the antenna is fitted. Use the fallback access point (see step 7). |

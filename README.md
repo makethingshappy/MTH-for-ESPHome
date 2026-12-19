@@ -46,16 +46,24 @@ module files are in the [IoTextra-Digital](https://github.com/makethingshappy/Io
 
 ## File naming
 
-`iotextra-<module>-v<module version>-<carrier>-v<carrier version>-<gpio|i2c>.yaml`
+`iotextra-<module>-v<module version>-<carrier>-v<carrier version>[-<SoM>]-<gpio|i2c>.yaml`
 
 For example `iotextra-mosfet2-v3-02-iotsmart-esp32s3-v2-01-gpio.yaml` is IoTextra MOSFET2 3.02 on IoTsmart ESP32-S3 2.01,
 controlled through the HOST GPIO lines. Module and carrier versions are part of the name, so configurations for
 different hardware revisions can coexist.
+Carriers that take several SoMs (IoTsmart XIAO, IoTbase NANO, IoTbase PICO) also have the SoM in the name, for example
+`iotextra-octal-v3-04-iotbase-pico-v3-06-pico2-w-gpio.yaml` is IoTextra Octal 3.04 on IoTbase PICO 3.06 with a
+Raspberry Pi Pico 2 W. SoM tags: `xiao-esp32s3`, `ws-esp32s3-nano`, `pico-w`, `pico2-w`.
 Do not rename published files: the `dashboard_import` URL inside a firmware points to the file name.
 
 ## Notes
 
 - Octal: the configuration assumes solder bridge SB2 closed (AP4 drives RL1).
+- Analog and Combo: each analog channel has its range in the `substitutions` block at the top of the configuration
+  (ADC gain, scale factor, unit and device class `voltage` or `current`); the comment above the block lists the values
+  for every range. For current inputs, connect the CS terminal of the channel to IN+.
+- Combo 3.04 does not plug directly into IoTsmart 2.xx (V-HOST) or IoTbase carriers: use a spacer (Height Extender) or
+  a cable connection. See the [IoTextra Combo README](https://github.com/makethingshappy/IoTextra-Combo/tree/main/Combo).
 - Setup instructions: [Documentation/Setup.md](Documentation/Setup.md).
 
 ## License

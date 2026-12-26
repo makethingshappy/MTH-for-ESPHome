@@ -17,6 +17,9 @@ Checks (exit code 1 on any ERROR):
   - entity kind: DI -> binary_sensor, outputs -> switch
   - I2C SDA/SCL == carrier host map
   - no extra GPIO entities in the config
+  - latching relays (type relay_latching): hbridge switch under the same name, on_pin / off_pin ==
+    expander bits IN1 / IN2, state restored after a restart (not ALWAYS_ON / ALWAYS_OFF), and the
+    enable line (nSLEEP) == carrier host map, not inverted, ALWAYS_ON, placed before the relays
   - module/carrier revision in host-map matches the version in the config file name
     (iotextra-<module>-v3-02-...-v2-01-...)
 --table prints the Markdown table (two halves side by side) built from the host maps.
@@ -45,6 +48,58 @@ def load(path):
 def gpio_num(value):
     m = re.fullmatch(r"(?:GPIO)?(\d+)", str(value))
     return int(m.group(1)) if m else None
+
+
+def expander_bit(pin, hubs):
+    """Return "P<n>" for a pin of a pca9554 hub defined in the config, else None."""
+    if not isinstance(pin, dict) or pin.get("pca9554") not in hubs or pin.get("inverted"):
+        return None
+    return f"P{pin.get('number')}"
+
+
+def check_latching(channels, host, cfg):
+    """Check channels of type relay_latching. Returns (checked names, enable GPIOs, errors)."""
+    switches = cfg.get("switch") or []
+    hubs = {h.get("id") for h in cfg.get("pca9554") or []}
+    relays = {s.get("name"): s for s in switches if s.get("platform") == "hbridge"}
+    latching = {n: c for n, c in channels.items() if c.get("type") == "relay_latching"}
+    checked, enables, errors = set(), set(), []
+    for name, ch in latching.items():
+        item = relays.get(name)
+        if item is None:
+            errors.append(f"{name}: hbridge switch missing in config")
+            continue
+        checked.add(name)
+        for key, sig in (("on_pin", "IN1"), ("off_pin", "IN2")):
+            bit = expander_bit(item.get(key), hubs)
+            if bit != ch[sig]:
+                errors.append(f"{name}: {key} is {bit}, host-map says {sig} = {ch[sig]}")
+        if not str(item.get("restore_mode", "ALWAYS_OFF")).startswith("RESTORE_"):
+            errors.append(f"{name}: restore_mode must be RESTORE_..., the relay keeps its position without power")
+        enables.add(ch["enable"])
+    for name in relays:
+        if name not in latching:
+            errors.append(f"{name}: in config but not a latching relay of the module host-map")
+    first_relay = next((i for i, s in enumerate(switches) if s.get("platform") == "hbridge"), None)
+    gpios = set()
+    for ap in enables:
+        want = host[ap]
+        gpios.add(want)
+        for i, s in enumerate(switches):
+            pin = s.get("pin")
+            num = gpio_num(pin.get("number") if isinstance(pin, dict) else pin)
+            if s.get("platform") != "gpio" or num != want:
+                continue
+            if isinstance(pin, dict) and pin.get("inverted"):
+                errors.append(f"enable {ap}: must not be inverted")
+            if s.get("restore_mode") != "ALWAYS_ON":
+                errors.append(f"enable {ap}: restore_mode must be ALWAYS_ON")
+            if i > first_relay:
+                errors.append(f"enable {ap}: must be placed before the hbridge switches")
+            break
+        else:
+            errors.append(f"enable {ap}: no gpio switch on GPIO{want}")
+    return checked, gpios, errors
 
 
 def main(argv):
@@ -82,6 +137,9 @@ def main(argv):
     else:
         errors.append(f"file name has no two -vX-XX versions: {fn}")
 
+    latching, enable_gpios, latching_errors = check_latching(channels, host, cfg)
+    errors += latching_errors
+
     # config entities
     entities = {}
     for kind in ("binary_sensor", "switch"):
@@ -93,11 +151,15 @@ def main(argv):
                 num, inv = gpio_num(pin.get("number")), bool(pin.get("inverted", False))
             else:
                 num, inv = gpio_num(pin), False
-            entities[item["name"]] = (kind, num, inv)
+            if num in enable_gpios and kind == "switch" and "name" not in item:
+                continue  # enable line of the latching relays, checked above
+            entities[item.get("name", item.get("id"))] = (kind, num, inv)
 
     checked = set()
     for name, ch in channels.items():
         ap, typ = ch.get("ap"), ch.get("type")
+        if typ == "relay_latching":
+            continue
         if ap is None or (typ not in OUTPUT_TYPES and typ not in INPUT_TYPES):
             notes.append(f"skipped {name} (type {typ})")
             continue
@@ -138,7 +200,7 @@ def main(argv):
         print("note :", n)
     for e in errors:
         print("ERROR:", e)
-    print("RESULT:", "FAILED" if errors else f"OK ({len(checked)} channels checked)")
+    print("RESULT:", "FAILED" if errors else f"OK ({len(checked) + len(latching)} channels checked)")
 
     if table:
         rows = [(n, c["ap"], host[c["ap"]]) for n, c in channels.items()

@@ -232,10 +232,28 @@ replace your copy. Keep your own changes in your own copy of the file.
 
 - **Active-low channels.** The channels of the IoTextra modules are active-low on the HOST line (output on = pin low).
   The configs declare the pins with `inverted: true`, so *on* in ESPHome means *on* at the module. The configs set the outputs to **off** at start-up (`restore_mode: ALWAYS_OFF`).
+  The latching relays of IoTextra Octal3 and IoTextra Relay are the exception, see below.
 - **IoTextra Octal.** The config assumes solder jumper **SB2** is closed, which is the factory default: HOST line AP4 then drives relay RL1.
   If you have closed **SB1** instead, AP4 becomes the I/O expander interrupt and RL1 will not work.
 - **IoTextra Octal4.** The config assumes solder jumper **SB6** is closed, which is the factory default: HOST line AP4 then drives relay K1.
   If you have closed **SB5** instead, AP4 becomes the I/O expander interrupt and K1 will not work.
+- **IoTextra Octal3 and IoTextra Relay: I2C address.** The latching relays (K1–K4 on Octal3, RL1–RL4 on Relay) are
+  controlled only over I2C, through the I/O expander on the module. Its address depends on the fitted chip and on the
+  address bits A2–A0, which are set by DIP switch **SW1** on Octal3 and by solder bridges **SB1–SB3** on Relay:
+
+  | Chip | Address range |
+  |---|---|
+  | TCA9534 | 0x20–0x27 |
+  | TCA9534A | 0x38–0x3F |
+
+  You do not need to know which chip is fitted. Flash the config, run `esphome logs <your-config>.yaml` and look for
+  `Found device at address 0x..` in the I2C scan. If the address differs from `tca_address` in the `substitutions` block
+  at the top of the file, change it there and flash again.
+- **IoTextra Octal3 and IoTextra Relay: latching relays.** The relays keep their position without power. The config saves
+  every change to flash within one second and restores the saved position after a restart, so the contacts do not move.
+  If power is lost within that second, the relay can return to its previous position at the next start. The relays have no
+  position feedback: ESPHome shows the last commanded state. The four SPST relays RS1–RS4 of IoTextra Relay are
+  ordinary outputs and are off after a restart.
 - **IoTextra Analog.** Each channel has a range setting in the `substitutions` block at the top of the file
   (gain, scale factor and unit). The comment above the block lists the values for each input range
   (0–10 V, 0–5 V, 0–0.5 V, 4–20 mA and so on). Set them to match the jumpers of your module.
@@ -285,4 +303,5 @@ replace your copy. Keep your own changes in your own copy of the file.
 | Web page opens but shows no entities | The Wi-Fi signal is too weak. Move the device closer to the router or improve the antenna. |
 | Device not found by name | Use the IP address from the log or from your router instead of `<name>.local`. |
 | Over-the-air upload fails or stops | Flash over USB instead (see [step 6](#6-first-flash-over-usb)). |
+| Octal3 or Relay: latching relays do not switch, the log shows `PCA95xx not detected at 0x..` | Set `tca_address` to the address found by the I2C scan (see [Module Notes](#9-module-notes)). |
 | Output works the wrong way round | Check that `inverted: true` is still on the pin. The channels are active-low. |

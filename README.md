@@ -59,6 +59,9 @@ Do not rename published files: the `dashboard_import` URL inside a firmware poin
 ## Notes
 
 - Octal: the configuration assumes solder bridge SB2 closed (AP4 drives RL1).
+- Octal3 and Relay: set `tca_address` in the `substitutions` block at the top of the configuration to the I2C address of
+  the module's expander: any of `0x20`–`0x27` (TCA9534) or `0x38`–`0x3F` (TCA9534A). The I2C scan in the device log shows
+  it. The latching relays keep their position without power.
 - Analog and Combo: each analog channel has its range in the `substitutions` block at the top of the configuration
   (ADC gain, scale factor, unit and device class `voltage` or `current`); the comment above the block lists the values
   for every range. For current inputs, connect the CS terminal of the channel to IN+.

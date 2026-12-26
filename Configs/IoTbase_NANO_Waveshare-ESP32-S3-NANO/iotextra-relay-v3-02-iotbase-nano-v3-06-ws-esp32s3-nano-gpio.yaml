@@ -1,0 +1,99 @@
+# IoTextra Relay 3.02 + IoTbase NANO 3.06 + Waveshare ESP32-S3-Nano — GPIO mode (HOST AP0..AP7)
+# Source: IoTbase/NANO/v.3.06/host-map.yaml (esp32-s3-nano) + IoTextra-Digital/Relay/v.3.02/host-map.yaml
+# Outputs RS1..RS4: SPST relays, active-low on the HOST line (output on = 0)
+# Outputs RL1..RL4: latching relays, only via I2C: TCA9534 -> DRV8837C (P1/P3/P5/P7 = IN1, P0/P2/P4/P6 = IN2)
+# HOST AP5 = nSLEEP of all four DRV8837C (high = enabled)
+substitutions:
+  # I2C address of the relay expander. Set it to the address found by the I2C scan in the log.
+  # Any of 0x20-0x27 (TCA9534) or 0x38-0x3F (TCA9534A) is possible: A2..A0 are set by SB1..SB3
+  tca_address: "0x27"
+
+esphome:
+  name: relay-nano-s3
+  project:
+    name: makethingshappy.iotextra-relay-v3-02-iotbase-nano-v3-06-ws-esp32s3-nano-gpio
+    version: "1.01"
+
+esp32:
+  variant: esp32s3
+  flash_size: 16MB          # Waveshare ESP32-S3-Nano: 16 MB flash
+  framework:
+    type: esp-idf
+
+# The board also has 8 MB octal PSRAM; it is not needed here and is left off.
+
+logger:
+api:
+ota:
+  - platform: esphome
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap: {}
+captive_portal:
+web_server:
+  port: 80
+
+# The relays keep their position without power, and the saved state must match it:
+# save it within 1 s after a change (the ESPHome default is 1 min)
+preferences:
+  flash_write_interval: 1s
+
+dashboard_import:
+  package_import_url: github://makethingshappy/MTH-for-ESPHome/Configs/IoTbase_NANO_Waveshare-ESP32-S3-NANO/iotextra-relay-v3-02-iotbase-nano-v3-06-ws-esp32s3-nano-gpio.yaml@main
+  import_full_config: false
+
+# HOST I2C on IoTbase NANO: SDA = A4 = GPIO11, SCL = A5 = GPIO12
+i2c:
+  id: host_i2c
+  sda: GPIO11
+  scl: GPIO12
+  scan: true
+
+# TCA9534 / TCA9534A have the same registers as PCA9554
+pca9554:
+  - id: relay_exp
+    i2c_id: host_i2c
+    address: ${tca_address}
+
+switch:
+  # nSLEEP: keep it before the latching relays
+  - {platform: gpio, id: nsleep, pin: GPIO3, restore_mode: ALWAYS_ON, internal: true}   # AP5 = A2 (strapping pin)
+  - {platform: gpio, id: rs1, name: "RS1", pin: {number: GPIO9, inverted: true}, restore_mode: ALWAYS_OFF}   # AP0 = D6
+  - {platform: gpio, id: rs2, name: "RS2", pin: {number: GPIO10, inverted: true}, restore_mode: ALWAYS_OFF}   # AP1 = D7
+  - {platform: gpio, id: rs3, name: "RS3", pin: {number: GPIO17, inverted: true}, restore_mode: ALWAYS_OFF}   # AP2 = D8
+  - {platform: gpio, id: rs4, name: "RS4", pin: {number: GPIO18, inverted: true}, restore_mode: ALWAYS_OFF}   # AP3 = D9
+  # Latching relays: a short pulse sets (IN1) or resets (IN2) the relay. After a restart the saved position
+  # is confirmed with a pulse in the same direction, the contacts do not move.
+  - platform: hbridge
+    id: rl1
+    name: "RL1"
+    on_pin: {pca9554: relay_exp, number: 1}    # P1 = IN1
+    off_pin: {pca9554: relay_exp, number: 0}   # P0 = IN2
+    pulse_length: 20ms
+    wait_time: 20ms
+    restore_mode: RESTORE_DEFAULT_OFF
+  - platform: hbridge
+    id: rl2
+    name: "RL2"
+    on_pin: {pca9554: relay_exp, number: 3}    # P3 = IN1
+    off_pin: {pca9554: relay_exp, number: 2}   # P2 = IN2
+    pulse_length: 20ms
+    wait_time: 20ms
+    restore_mode: RESTORE_DEFAULT_OFF
+  - platform: hbridge
+    id: rl3
+    name: "RL3"
+    on_pin: {pca9554: relay_exp, number: 5}    # P5 = IN1
+    off_pin: {pca9554: relay_exp, number: 4}   # P4 = IN2
+    pulse_length: 20ms
+    wait_time: 20ms
+    restore_mode: RESTORE_DEFAULT_OFF
+  - platform: hbridge
+    id: rl4
+    name: "RL4"
+    on_pin: {pca9554: relay_exp, number: 7}    # P7 = IN1
+    off_pin: {pca9554: relay_exp, number: 6}   # P6 = IN2
+    pulse_length: 20ms
+    wait_time: 20ms
+    restore_mode: RESTORE_DEFAULT_OFF

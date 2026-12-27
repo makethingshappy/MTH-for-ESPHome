@@ -6,7 +6,7 @@ It covers these carriers:
 - IoTsmart ESP32-S3 (v.1.02 and v.2.01)
 - IoTsmart XIAO (v.1.02 and v.2.01) with a Seeed XIAO ESP32-S3
 - IoTbase NANO v.3.06 with a Waveshare ESP32-S3-Nano
-- IoTbase PICO v.3.05 with a Raspberry Pi Pico W
+- IoTbase PICO v.3.05 and v.3.06 with a Raspberry Pi Pico W
 - IoTbase PICO v.3.05 and v.3.06 with a Raspberry Pi Pico 2 W
 
 The configurations in this repository are tested with ESPHome 2026.10.1 (Python 3.13).
@@ -112,7 +112,7 @@ The configs are grouped in one folder per carrier and SoM:
 | `IoTsmart_ESP32-S3` | IoTsmart ESP32-S3, v.1.02 (`...-esp32s3-v1-02-...`) and v.2.01 (`...-esp32s3-v2-01-...`) |
 | `IoTsmart_XIAO_XIAO-ESP32-S3` | IoTsmart XIAO v.1.02 (`...-xiao-v1-02-...`) and v.2.01 (`...-xiao-v2-01-...`) + XIAO ESP32-S3 |
 | `IoTbase_NANO_Waveshare-ESP32-S3-NANO` | IoTbase NANO v.3.06 + Waveshare ESP32-S3-Nano |
-| `IoTbase_PICO_Raspberry-Pi-Pico-W` | IoTbase PICO v.3.05 + Raspberry Pi Pico W |
+| `IoTbase_PICO_Raspberry-Pi-Pico-W` | IoTbase PICO v.3.05 (`...-pico-v3-05-...`) and v.3.06 (`...-pico-v3-06-...`) + Raspberry Pi Pico W |
 | `IoTbase_PICO_Raspberry-Pi-Pico-2-W` | IoTbase PICO v.3.05 (`...-pico-v3-05-...`) and v.3.06 (`...-pico-v3-06-...`) + Raspberry Pi Pico 2 W |
 
 File names follow the pattern

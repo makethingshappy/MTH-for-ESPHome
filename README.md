@@ -66,8 +66,11 @@ Do not rename published files: the `dashboard_import` URL inside a firmware poin
 - Analog and Combo: each analog channel has its range in the `substitutions` block at the top of the configuration
   (ADC gain, scale factor, unit and device class `voltage` or `current`); the comment above the block lists the values
   for every range. For current inputs, connect the CS terminal of the channel to IN+.
-- Combo 3.04 does not plug directly into IoTsmart 2.xx (V-HOST) or IoTbase carriers: use a spacer (Height Extender) or
-  a cable connection. See the [IoTextra Combo README](https://github.com/makethingshappy/IoTextra-Combo/tree/main/Combo).
+- Combo 3.04, Octal3 3.02 and Relay 3.02 do not plug directly into IoTsmart 2.xx (V-HOST) or IoTbase carriers: use a
+  spacer (Height Extender) or a cable connection. See the README of
+  [Combo](https://github.com/makethingshappy/IoTextra-Combo/tree/main/Combo),
+  [Octal3](https://github.com/makethingshappy/IoTextra-Digital/tree/main/Octal3) and
+  [Relay](https://github.com/makethingshappy/IoTextra-Digital/tree/main/Relay).
 - Setup instructions: [Documentation/Setup.md](Documentation/Setup.md).
 
 ## License

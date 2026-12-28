@@ -60,8 +60,9 @@ binary_sensor:
 switch:
   # nSLEEP: keep it before the latching relays
   - {platform: gpio, id: nsleep, pin: GPIO15, restore_mode: ALWAYS_ON, internal: true}   # AP5 = pin 20
-  # Latching relays: a short pulse sets (IN1) or resets (IN2) the relay. After a restart the saved position
-  # is confirmed with a pulse in the same direction, the contacts do not move.
+  # Latching relays: a short pulse sets (IN1) or resets (IN2) the relay. At boot a pulse in the saved direction
+  # restores the saved position. The contacts do not move if it matches the relay; they can move if power failed
+  # before the last change was saved or there is no saved state yet (first start, erased flash).
   - platform: hbridge
     id: k1
     name: "K1"

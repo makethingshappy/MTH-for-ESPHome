@@ -63,8 +63,9 @@ switch:
   - {platform: gpio, id: rs2, name: "RS2", pin: {number: GPIO10, inverted: true}, restore_mode: ALWAYS_OFF}   # AP1 = D7
   - {platform: gpio, id: rs3, name: "RS3", pin: {number: GPIO17, inverted: true}, restore_mode: ALWAYS_OFF}   # AP2 = D8
   - {platform: gpio, id: rs4, name: "RS4", pin: {number: GPIO18, inverted: true}, restore_mode: ALWAYS_OFF}   # AP3 = D9
-  # Latching relays: a short pulse sets (IN1) or resets (IN2) the relay. After a restart the saved position
-  # is confirmed with a pulse in the same direction, the contacts do not move.
+  # Latching relays: a short pulse sets (IN1) or resets (IN2) the relay. At boot a pulse in the saved direction
+  # restores the saved position. The contacts do not move if it matches the relay; they can move if power failed
+  # before the last change was saved or there is no saved state yet (first start, erased flash).
   - platform: hbridge
     id: rl1
     name: "RL1"
